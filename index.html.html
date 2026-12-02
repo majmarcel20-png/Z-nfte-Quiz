@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz: Handwerker und Zünfte im Mittelalter</title>
+<style>
+:root{--ink:#202a35;--muted:#667383;--paper:#fff;--bg:#f1eee8;--accent:#8b4e2f;--accent2:#d9a36b;--line:#e6e0d7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:32px auto;padding:0 16px 40px}
+header{background:#263746;color:white;border-radius:20px;padding:28px 24px;margin-bottom:20px;box-shadow:0 8px 24px #17212b22}
+.kicker{color:#f2c99e;text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;font-weight:700}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:.45rem 0}
+header p{color:#e0e7ed;margin:0}
+.panel,.question{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 3px 12px #17212b0a}
+.topline{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem}
+.progress{height:8px;background:#eee8df;border-radius:20px;overflow:hidden;margin:12px 0 18px}.bar{height:100%;width:0;background:var(--accent2);transition:width .2s}
+h2{font-size:1.2rem;margin:0 0 14px}
+.answers{display:grid;gap:10px}
+button{font:inherit;cursor:pointer}
+.answer{border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;background:#fff;color:var(--ink);width:100%;transition:.15s}
+.answer:hover{border-color:var(--accent);background:#fffaf5}
+.answer.selected{border:2px solid var(--accent);background:#fff5e9}
+.answer.correct{border:2px solid #32835b;background:#effaf3}
+.answer.wrong{border:2px solid #b64c45;background:#fff2f1}
+.feedback{margin-top:12px;padding:11px 13px;border-radius:10px;background:#f6f3ee;color:#384451;display:none}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.primary,.secondary{border:0;border-radius:11px;padding:12px 18px;font-weight:700}
+.primary{background:var(--accent);color:white}.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#e9e3da;color:#35404b}
+#result{text-align:center}#result .score{font-size:2.8rem;font-weight:800;color:var(--accent);margin:8px}
+.small{color:var(--muted);font-size:.9rem}
+footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="kicker">Mittelalterliches Stadtmuseum · Gruppe 3</div>
+ <h1>Handwerker und Zünfte</h1>
+ <p>Teste dein Wissen: vom Lehrling über den Gesellen bis zum Meister.</p>
+</header>
+<section class="panel" id="quiz">
+ <div class="topline"><span id="counter">Frage 1 von 10</span><span id="points">0 Punkte</span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="question">
+  <h2 id="prompt"></h2>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback" aria-live="polite"></div>
+ </div>
+ <div class="actions">
+  <button class="secondary" id="restart" type="button">Neu starten</button>
+  <button class="primary" id="next" type="button" disabled>Weiter</button>
+ </div>
+</section>
+<section class="panel" id="result" hidden>
+ <div class="kicker">Geschafft!</div>
+ <h2>Dein Ergebnis</h2>
+ <div class="score" id="score"></div>
+ <p id="message"></p>
+ <button class="primary" id="again" type="button">Quiz wiederholen</button>
+</section>
+<footer>Geschichte · Jahrgang 8 · Grundlage: Gruppenmaterial „Handwerker und Zünfte“</footer>
+</main>
+<script>
+const questions = [
+ {q:"Was war eine Zunft?",a:["Ein Zusammenschluss von Meistern desselben Handwerks","Ein Markt für Händler aus verschiedenen Städten","Eine Schule für alle Kinder einer Stadt","Eine Gruppe von Soldaten"],c:0,e:"Eine Zunft war der Zusammenschluss der Meister eines bestimmten Handwerks."},
+ {q:"Welche Aufgabe hatten Zünfte häufig?",a:["Sie kontrollierten die Qualität der Waren.","Sie bestimmten den König.","Sie bauten alle Häuser der Stadt.","Sie legten die Preise für Lebensmittel im ganzen Land fest."],c:0,e:"Zünfte kontrollierten oft die Arbeit ihrer Mitglieder und die Beschaffenheit der Waren."},
+ {q:"Was bekam ein Lehrling normalerweise während seiner Ausbildung?",a:["Einen regulären Lohn","Essen, einen Schlafplatz und eine Ausbildung","Eine eigene Werkstatt","Sofort den Meistertitel"],c:1,e:"Lehrlinge wohnten häufig beim Meister und erhielten Essen, Unterkunft und Ausbildung, normalerweise aber keinen regulären Lohn."},
+ {q:"Welche Tätigkeit übernahm ein Lehrling am Anfang häufig?",a:["Eine eigene Werkstatt führen","Andere Meister kontrollieren","Werkzeuge reinigen und Materialien vorbereiten","Neue Zunftregeln beschließen"],c:2,e:"Am Anfang erledigten Lehrlinge einfache Aufgaben, zum Beispiel Werkzeuge reinigen oder Materialien vorbereiten."},
+ {q:"Was beschreibt einen Gesellen am besten?",a:["Er hatte das Handwerk gelernt und arbeitete meist gegen Lohn bei einem Meister.","Er war noch ganz am Anfang seiner Ausbildung.","Er durfte immer automatisch eine eigene Werkstatt eröffnen.","Er kontrollierte als Stadtherr alle Handwerker."],c:0,e:"Ein Geselle beherrschte sein Handwerk, hatte aber meist noch keine eigene Werkstatt und arbeitete gegen Lohn."},
+ {q:"Warum gingen manche Gesellen auf Wanderschaft?",a:["Um in anderen Städten neue Techniken kennenzulernen","Um der Ausbildung vollständig zu entgehen","Um Zunftordnungen abzuschaffen","Um sofort reich zu werden"],c:0,e:"Die Wanderschaft bot manchen Gesellen die Möglichkeit, in anderen Städten neue Techniken zu lernen."},
+ {q:"Was war ein Meisterstück?",a:["Ein besonders anspruchsvolles Werkstück, das Können zeigte","Ein Werkzeug, das jeder Lehrling bekam","Ein schriftlicher Vertrag mit der Stadt","Ein Geschenk für den König"],c:0,e:"Mit einem Meisterstück zeigte ein Bewerber, dass er sein Handwerk besonders gut beherrschte."},
+ {q:"Warum war es nicht für jeden Gesellen leicht, Meister zu werden?",a:["Es gab oft Gebühren, Anforderungen und begrenzte Meisterstellen.","Gesellen durften grundsätzlich nie Meister werden.","Man musste zuerst Soldat werden.","Nur Menschen aus anderen Ländern konnten Meister werden."],c:0,e:"Neben Können waren häufig Geld, Nachweise, ein guter Ruf und die Anerkennung der Zunft wichtig."},
+ {q:"Was konnte in einer Zunftordnung festgelegt sein?",a:["Welche Rohstoffe verwendet werden durften","Wie das Wetter sein sollte","Wer König werden sollte","Welche Sprache alle Menschen sprechen mussten"],c:0,e:"Zunftordnungen konnten Rohstoffe, Arbeitsqualität, Strafen, Ausbildung und die Aufnahme neuer Meister regeln."},
+ {q:"Welche Aussage über Zünfte stimmt?",a:["Sie schützten Mitglieder, konnten aber Konkurrenz einschränken.","Sie waren ausschließlich religiöse Einrichtungen.","Sie erlaubten jedem Menschen jederzeit eine Werkstatt zu eröffnen.","Sie kümmerten sich nur um den Verkauf von Brot."],c:0,e:"Zünfte boten ihren Mitgliedern Schutz und Unterstützung, schränkten aber zugleich die Möglichkeiten Außenstehender ein."}
+];
+let index=0, score=0, chosen=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const q=questions[index]; chosen=false;
+ $("counter").textContent=`Frage ${index+1} von ${questions.length}`;
+ $("points").textContent=`${score} Punkte`;
+ $("bar").style.width=`${index/questions.length*100}%`;
+ $("prompt").textContent=q.q; $("answers").innerHTML=""; $("feedback").style.display="none";
+ $("next").disabled=true; $("next").textContent=index===questions.length-1?"Ergebnis anzeigen":"Weiter";
+ q.a.forEach((answer,i)=>{
+  const b=document.createElement("button"); b.className="answer"; b.type="button"; b.textContent=String.fromCharCode(65+i)+") "+answer;
+  b.addEventListener("click",()=>select(i)); $("answers").appendChild(b);
+ });
+}
+function select(i){
+ if(chosen)return; chosen=true; const q=questions[index]; const buttons=[...$("answers").children];
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add("correct");else if(j===i)b.classList.add("wrong");});
+ if(i===q.c)score++;
+ $("points").textContent=`${score} Punkte`;
+ $("feedback").textContent=(i===q.c?"Richtig! ":"Leider nicht ganz. ")+q.e;
+ $("feedback").style.display="block"; $("next").disabled=false;
+}
+function finish(){
+ $("quiz").hidden=true;$("result").hidden=false;
+ $("score").textContent=`${score} / ${questions.length}`;
+ $("message").textContent=score===questions.length?"Perfekt! Du kennst dich mit Handwerk und Zünften richtig gut aus.":score>=7?"Sehr gut! Du hast schon viel über die Zünfte gelernt.":score>=4?"Guter Anfang! Lies dir die Erklärungen noch einmal durch und versuche es erneut.":"Übung macht den Meister – probiere das Quiz gleich noch einmal!";
+}
+function reset(){index=0;score=0;$("result").hidden=true;$("quiz").hidden=false;render();}
+$("next").addEventListener("click",()=>{if(index<questions.length-1){index++;render();}else finish();});
+$("restart").addEventListener("click",reset);$("again").addEventListener("click",reset);
+render();
+</script>
+</body></html>
